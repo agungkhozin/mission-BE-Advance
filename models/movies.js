@@ -1,38 +1,37 @@
 "use strict";
 const { Model } = require("sequelize");
+
 module.exports = (sequelize, DataTypes) => {
-  class Product extends Model {
-    static associate(models) {}
+  class Movies extends Model {
+    static associate(models) {
+      Movies.hasMany(models.Ratings, { foreignKey: "movie_id" });
+      Movies.belongsToMany(models.Genres, {
+        through: models.MovieGenres,
+        foreignKey: "movie_id",
+      });
+    }
   }
-  Product.init(
+  Movies.init(
     {
-      id: {
+      movie_id: {
+        type: DataTypes.INTEGER,
         primaryKey: true,
         autoIncrement: true,
-        allowNull: false,
-        type: DataTypes.INTEGER,
       },
-
-      title: {
-        type: DataTypes.STRING,
-      },
-      price: {
-        type: DataTypes.DECIMAL(10, 2),
-      },
-
-      createdAt: {
-        allowNull: false,
-        type: DataTypes.DATE,
-      },
-      updatedAt: {
-        allowNull: false,
-        type: DataTypes.DATE,
-      },
+      title: DataTypes.STRING,
+      description: DataTypes.TEXT,
+      image: DataTypes.STRING,
+      type: DataTypes.STRING,
+      age_rating: DataTypes.STRING,
+      duration: DataTypes.INTEGER,
+      episodes: DataTypes.INTEGER,
     },
     {
       sequelize,
-      modelName: "Product",
+      modelName: "Movies",
+      tableName: "movies",
+      timestamps: false,
     }
   );
-  return Product;
+  return Movies;
 };
