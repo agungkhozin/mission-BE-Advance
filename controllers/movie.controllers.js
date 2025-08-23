@@ -1,6 +1,6 @@
-const { Product } = require("../models");
+const { Movie } = require("../models");
 
-const getProducts = async (req, res, next) => {
+const getMovies = async (req, res, next) => {
   try {
     let { page, size, order } = req.query;
     if (!page) page = 1;
@@ -13,15 +13,15 @@ const getProducts = async (req, res, next) => {
     const offset = (parseInt(page) - 1) * parseInt(size);
     const limit = parseInt(size);
 
-    const total = await Product.count();
-    const products = await Product.findAll({
+    const total = await Movie.count();
+    const movies = await Movie.findAll({
       limit,
       offset,
       order: orders,
     });
     return res.status(200).json({
       message: "berhasil mengambil data produk",
-      data: products,
+      data: movies,
       pagination: {
         page: parseInt(page),
         size: parseInt(size),
@@ -38,5 +38,5 @@ const getProducts = async (req, res, next) => {
 };
 
 module.exports = {
-  getProducts,
+  getMovies,
 };
