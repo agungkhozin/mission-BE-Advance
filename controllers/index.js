@@ -1,4 +1,4 @@
 module.exports = {
-  AuthenticationController: require("./auth.controller"),
-  MoviesController: require("./movie.controller"),
+  AuthenticationController: require("./auth.controllers"),
+  MoviesController: require("./movie.controllers"),
 };

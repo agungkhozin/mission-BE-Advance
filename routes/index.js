@@ -1,7 +1,6 @@
 const router = require("express").Router();
-const routes = [require("./auth.routes"), require("./movie.routes")];
 
-for (const route of routes) {
-  router.use("/api", route);
-}
+router.use("/api/auth", require("./auth.routes"));
+router.use("/api/movies", require("./movie.routes"));
+
 module.exports = router;
