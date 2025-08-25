@@ -1,10 +1,8 @@
 require("dotenv").config({});
 
 module.exports = {
-  // JWT Secret
   jwtKey: process.env.JWT_SECRET,
 
-  // SMTP Config
   smtp: {
     host: process.env.SMTP_HOST,
     username: process.env.SMTP_USER,
@@ -13,7 +11,6 @@ module.exports = {
     sender: process.env.SMTP_SENDER,
   },
 
-  // Database Config
   db: {
     development: {
       username: process.env.MYSQL_USERNAME,

@@ -1,6 +1,5 @@
 const { Movies, Ratings } = require("../models");
 
-// Create Movie
 const createMovie = async (req, res) => {
   try {
     const {
@@ -40,8 +39,6 @@ const createMovie = async (req, res) => {
     res.status(500).json({ message: "Internal Server Error" });
   }
 };
-
-// Get All Movies
 const getAllMovies = async (req, res) => {
   try {
     const movies = await Movies.findAll({
@@ -61,7 +58,6 @@ const getAllMovies = async (req, res) => {
   }
 };
 
-// Get Movie by ID
 const getMovieById = async (req, res) => {
   try {
     const { id } = req.params;
@@ -88,7 +84,6 @@ const getMovieById = async (req, res) => {
   }
 };
 
-// Update Movie
 const updateMovie = async (req, res) => {
   try {
     const { id } = req.params;
@@ -113,7 +108,6 @@ const updateMovie = async (req, res) => {
   }
 };
 
-// Delete Movie
 const deleteMovie = async (req, res) => {
   try {
     const { id } = req.params;

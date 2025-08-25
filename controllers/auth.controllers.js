@@ -3,9 +3,6 @@ const jwt = require("jsonwebtoken");
 const { Users } = require("../models");
 const config = require("../config/config");
 
-// =============================
-// Register
-// =============================
 const register = async (req, res) => {
   try {
     const { username, email, fullname, password } = req.body;
@@ -39,9 +36,6 @@ const register = async (req, res) => {
   }
 };
 
-// =============================
-// Login
-// =============================
 const login = async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -76,9 +70,6 @@ const login = async (req, res) => {
   }
 };
 
-// =============================
-// Profile (Protected)
-// =============================
 const profile = async (req, res) => {
   try {
     const user = await Users.findByPk(req.user.id, {
@@ -94,17 +85,10 @@ const profile = async (req, res) => {
     return res.status(500).json({ message: "Internal Server Error" });
   }
 };
-
-// =============================
-// Activation (Dummy Endpoint)
-// =============================
 const activation = async (req, res) => {
   return res.json({ message: "Activation endpoint (not implemented yet)" });
 };
 
-// =============================
-// Upload File (Protected)
-// =============================
 const upload = async (req, res) => {
   try {
     if (!req.file) {
@@ -120,9 +104,6 @@ const upload = async (req, res) => {
   }
 };
 
-// =============================
-// Export semua controller
-// =============================
 module.exports = {
   register,
   login,
