@@ -1,5 +1,5 @@
 await queryInterface.createTable("users", {
-  id: {
+  user_id: {
     type: Sequelize.INTEGER,
     autoIncrement: true,
     primaryKey: true,

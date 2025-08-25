@@ -78,11 +78,9 @@ const register = async (req, res) => {
       where: { [Op.or]: [{ email }, { username }] },
     });
     if (user) {
-      return res
-        .status(400)
-        .json({
-          message: "User dengan email/username tersebut sudah terdaftar",
-        });
+      return res.status(400).json({
+        message: "User dengan email/username tersebut sudah terdaftar",
+      });
     }
 
     const hashedPassword = bcrypt.hashSync(password, 10);

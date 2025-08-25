@@ -9,7 +9,7 @@ module.exports = (sequelize, DataTypes) => {
   }
   Users.init(
     {
-      id: {
+      user_id: {
         type: DataTypes.INTEGER,
         primaryKey: true,
         autoIncrement: true,
