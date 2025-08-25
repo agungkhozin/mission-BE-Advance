@@ -1,34 +1,29 @@
 "use strict";
-const { Model } = require("sequelize");
-
 module.exports = (sequelize, DataTypes) => {
-  class Users extends Model {
-    static associate(models) {
-      Users.hasMany(models.Watchlist, { foreignKey: "user_id" });
-    }
-  }
-
-  Users.init(
+  const Users = sequelize.define(
+    "Users",
     {
       user_id: {
         type: DataTypes.INTEGER,
-        primaryKey: true,
         autoIncrement: true,
+        primaryKey: true,
       },
-      fullname: DataTypes.STRING,
-      username: DataTypes.STRING,
-      password: DataTypes.STRING,
-      email: DataTypes.STRING,
-      token: DataTypes.STRING,
-      status: DataTypes.STRING,
+      username: { type: DataTypes.STRING, allowNull: false },
+      email: { type: DataTypes.STRING, allowNull: false, unique: true },
+      password: { type: DataTypes.STRING, allowNull: false },
     },
     {
-      sequelize,
-      modelName: "Users",
       tableName: "users",
       timestamps: false,
     }
   );
+
+  Users.associate = (models) => {
+    Users.hasMany(models.Ratings, {
+      foreignKey: "user_id",
+      as: "ratings",
+    });
+  };
 
   return Users;
 };

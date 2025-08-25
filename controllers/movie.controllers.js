@@ -1,31 +1,79 @@
-const { Movies, Ratings, Genres, MovieGenres, Users } = require("../models");
+const { Movies, Ratings } = require("../models");
 
-// Get all movies
-exports.getAll = async (req, res) => {
+// Create Movie
+const createMovie = async (req, res) => {
   try {
-    const movies = await Movies.findAll({
-      include: [
-        { model: Ratings },
-        { model: Genres, through: { attributes: [] } },
-      ],
+    const {
+      movie_id,
+      title,
+      description,
+      image,
+      type,
+      age_rating,
+      duration,
+      episodes,
+    } = req.body;
+
+    if (!title || !description || !image || !type || !age_rating) {
+      return res
+        .status(400)
+        .json({ message: "All required fields must be provided" });
+    }
+
+    const newMovie = await Movies.create({
+      movie_id,
+      title,
+      description,
+      image,
+      type,
+      age_rating,
+      duration,
+      episodes,
     });
-    return res.json(movies);
-  } catch (err) {
-    console.error("Get movies error:", err);
-    return res.status(500).json({ message: "Internal Server Error" });
+
+    res.status(201).json({
+      message: "Movie created successfully",
+      movie: newMovie,
+    });
+  } catch (error) {
+    console.error("Create movie error:", error);
+    res.status(500).json({ message: "Internal Server Error" });
   }
 };
 
-// Get movie by ID
-exports.getById = async (req, res) => {
+// Get All Movies
+const getAllMovies = async (req, res) => {
   try {
-    const movie = await Movies.findByPk(req.params.id, {
+    const movies = await Movies.findAll({
       include: [
         {
           model: Ratings,
-          include: [{ model: Users, attributes: ["username"] }],
+          as: "Ratings",
+          attributes: ["imdb", "rotten_tomatoes", "my_anime_list"],
         },
-        { model: Genres, through: { attributes: [] } },
+      ],
+    });
+
+    res.status(200).json(movies);
+  } catch (error) {
+    console.error("Get all movies error:", error);
+    res.status(500).json({ message: "Internal Server Error" });
+  }
+};
+
+// Get Movie by ID
+const getMovieById = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const movie = await Movies.findOne({
+      where: { movie_id: id },
+      include: [
+        {
+          model: Ratings,
+          as: "Ratings",
+          attributes: ["imdb", "rotten_tomatoes", "my_anime_list"],
+        },
       ],
     });
 
@@ -33,55 +81,62 @@ exports.getById = async (req, res) => {
       return res.status(404).json({ message: "Movie not found" });
     }
 
-    return res.json(movie);
-  } catch (err) {
-    console.error("Get movie by ID error:", err);
-    return res.status(500).json({ message: "Internal Server Error" });
+    res.status(200).json(movie);
+  } catch (error) {
+    console.error("Get movie by ID error:", error);
+    res.status(500).json({ message: "Internal Server Error" });
   }
 };
 
-// Create movie
-exports.create = async (req, res) => {
+// Update Movie
+const updateMovie = async (req, res) => {
   try {
-    const {
-      title,
-      description,
-      image,
-      type,
-      age_rating,
-      duration,
-      episodes,
-      genres,
-    } = req.body;
+    const { id } = req.params;
 
-    if (!title || !description || !image || !type || !age_rating) {
-      return res.status(400).json({ message: "Required fields missing" });
-    }
-
-    const movie = await Movies.create({
-      title,
-      description,
-      image,
-      type,
-      age_rating,
-      duration,
-      episodes,
+    const [updated] = await Movies.update(req.body, {
+      where: { movie_id: id },
     });
 
-    // handle genres
-    if (genres && Array.isArray(genres)) {
-      await Promise.all(
-        genres.map(async (genre_id) => {
-          await MovieGenres.create({ movie_id: movie.movie_id, genre_id });
-        })
-      );
+    if (!updated) {
+      return res.status(404).json({ message: "Movie not found" });
     }
 
-    return res
-      .status(201)
-      .json({ message: "Movie created successfully", movie });
-  } catch (err) {
-    console.error("Create movie error:", err);
-    return res.status(500).json({ message: "Internal Server Error" });
+    const updatedMovie = await Movies.findOne({ where: { movie_id: id } });
+
+    res.status(200).json({
+      message: "Movie updated successfully",
+      movie: updatedMovie,
+    });
+  } catch (error) {
+    console.error("Update movie error:", error);
+    res.status(500).json({ message: "Internal Server Error" });
   }
+};
+
+// Delete Movie
+const deleteMovie = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const deleted = await Movies.destroy({
+      where: { movie_id: id },
+    });
+
+    if (!deleted) {
+      return res.status(404).json({ message: "Movie not found" });
+    }
+
+    res.status(200).json({ message: "Movie deleted successfully" });
+  } catch (error) {
+    console.error("Delete movie error:", error);
+    res.status(500).json({ message: "Internal Server Error" });
+  }
+};
+
+module.exports = {
+  createMovie,
+  getAllMovies,
+  getMovieById,
+  updateMovie,
+  deleteMovie,
 };

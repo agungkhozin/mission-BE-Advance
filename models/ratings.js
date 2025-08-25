@@ -1,14 +1,8 @@
 "use strict";
-const { Model } = require("sequelize");
 
 module.exports = (sequelize, DataTypes) => {
-  class Ratings extends Model {
-    static associate(models) {
-      Ratings.belongsTo(models.Movies, { foreignKey: "movie_id" });
-    }
-  }
-
-  Ratings.init(
+  const Ratings = sequelize.define(
+    "Ratings",
     {
       id: {
         type: DataTypes.INTEGER,
@@ -17,19 +11,36 @@ module.exports = (sequelize, DataTypes) => {
       },
       movie_id: {
         type: DataTypes.INTEGER,
-        allowNull: false,
+        references: {
+          model: "Movies",
+          key: "movie_id",
+        },
       },
-      imdb: DataTypes.FLOAT,
-      rotten_tomatoes: DataTypes.FLOAT,
-      my_anime_list: DataTypes.FLOAT,
+      imdb: {
+        type: DataTypes.STRING(10),
+        allowNull: true,
+      },
+      rotten_tomatoes: {
+        type: DataTypes.STRING(10),
+        allowNull: true,
+      },
+      my_anime_list: {
+        type: DataTypes.STRING(10),
+        allowNull: true,
+      },
     },
     {
-      sequelize,
-      modelName: "Ratings",
       tableName: "ratings",
-      timestamps: false,
+      timestamps: false, // karena tabel tidak ada createdAt/updatedAt
     }
   );
+
+  Ratings.associate = (models) => {
+    Ratings.belongsTo(models.Movies, {
+      foreignKey: "movie_id",
+      as: "movie",
+    });
+  };
 
   return Ratings;
 };
