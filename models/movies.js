@@ -5,12 +5,15 @@ module.exports = (sequelize, DataTypes) => {
   class Movies extends Model {
     static associate(models) {
       Movies.hasMany(models.Ratings, { foreignKey: "movie_id" });
+      Movies.hasMany(models.Watchlist, { foreignKey: "movie_id" });
       Movies.belongsToMany(models.Genres, {
         through: models.MovieGenres,
         foreignKey: "movie_id",
+        otherKey: "genre_id",
       });
     }
   }
+
   Movies.init(
     {
       movie_id: {
@@ -33,5 +36,6 @@ module.exports = (sequelize, DataTypes) => {
       timestamps: false,
     }
   );
+
   return Movies;
 };

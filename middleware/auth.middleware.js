@@ -1,23 +1,19 @@
-const jsonwebtoken = require("jsonwebtoken");
+const jwt = require("jsonwebtoken");
 const config = require("../config/config");
-const { token } = require("morgan");
-const authenticate = (req, res, next) => {
-  try {
-    const authorization = req.headers["authorization"];
-    if (!authorization || !authorization.startsWith("Bearer")) {
-      return res.status(401).json({
-        message: "Auth failed: Token missing",
-      });
-    }
-    const Token = authorization.slice(7);
-    const payload = jsonwebtoken.verify(token, config.jwtKey);
-    req.user = payload;
-    return next();
-  } catch (err) {
-    return res.status(401).json({
-      message: "Auth failed: Invalid token",
-    });
-  }
-};
 
-module.exports = authenticate;
+module.exports = (req, res, next) => {
+  const authHeader = req.headers["authorization"];
+  const token = authHeader && authHeader.split(" ")[1]; // format: Bearer <token>
+
+  if (!token) {
+    return res.status(401).json({ message: "No token provided" });
+  }
+
+  jwt.verify(token, config.jwtKey, (err, decoded) => {
+    if (err) {
+      return res.status(403).json({ message: "Invalid or expired token" });
+    }
+    req.user = decoded;
+    next();
+  });
+};

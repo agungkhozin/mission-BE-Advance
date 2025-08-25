@@ -6,11 +6,12 @@ module.exports = (sequelize, DataTypes) => {
     static associate(models) {
       Genres.belongsToMany(models.Movies, {
         through: models.MovieGenres,
-        foreignKey: "genre_id", // FK di tabel pivot movie_genres
-        otherKey: "movie_id", // FK pasangan
+        foreignKey: "genre_id",
+        otherKey: "movie_id",
       });
     }
   }
+
   Genres.init(
     {
       id: {
@@ -20,7 +21,7 @@ module.exports = (sequelize, DataTypes) => {
       },
       name: {
         type: DataTypes.STRING(50),
-        allowNull: true, // sesuai di DB NULL diperbolehkan
+        allowNull: true,
       },
     },
     {
@@ -30,5 +31,6 @@ module.exports = (sequelize, DataTypes) => {
       timestamps: false,
     }
   );
+
   return Genres;
 };

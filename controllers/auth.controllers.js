@@ -1,165 +1,132 @@
-const { Users } = require("../models"); // pastikan di models ada Users
 const bcrypt = require("bcrypt");
-const jsonwebtoken = require("jsonwebtoken");
-const crypto = require("crypto");
+const jwt = require("jsonwebtoken");
+const { Users } = require("../models");
 const config = require("../config/config");
-const { mailTransporter } = require("../lib");
-const { Op } = require("sequelize"); // ✅ fix
 
-// ================= PROFILE =================
-const profile = async (req, res) => {
+// =============================
+// Register
+// =============================
+const register = async (req, res) => {
   try {
-    const user = await Users.findOne({ where: { id: req.user.id } });
-    if (!user) {
-      return res.status(404).json({ message: "User tidak ditemukan" });
+    const { username, email, fullname, password } = req.body;
+
+    if (!username || !email || !fullname || !password) {
+      return res.status(400).json({ message: "All fields are required" });
     }
-    return res.status(200).json({
-      message: "Sukses",
-      data: user,
+
+    const existingUser = await Users.findOne({ where: { email } });
+    if (existingUser) {
+      return res.status(400).json({ message: "Email already exists" });
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    const user = await Users.create({
+      username,
+      email,
+      fullname,
+      password: hashedPassword,
+      status: "active",
+    });
+
+    return res.status(201).json({
+      message: "User registered successfully",
+      user,
     });
   } catch (err) {
-    console.error(err);
+    console.error("Register error:", err);
     return res.status(500).json({ message: "Internal Server Error" });
   }
 };
 
-// ================= LOGIN =================
+// =============================
+// Login
+// =============================
 const login = async (req, res) => {
   try {
-    const { email, password } = req.body; // ✅ fix pakai req.body
+    const { email, password } = req.body;
 
     if (!email || !password) {
-      return res.status(400).json({
-        message: "Pastikan semua form yang dibutuhkan terisi",
-      });
+      return res.status(400).json({ message: "Email and password required" });
     }
 
     const user = await Users.findOne({ where: { email } });
     if (!user) {
-      return res.status(401).json({ message: "Email atau password salah" });
+      return res.status(401).json({ message: "Invalid credentials" });
     }
 
-    const isMatch = bcrypt.compareSync(password, user.password);
-    if (!isMatch) {
-      return res.status(401).json({ message: "Email atau password salah" });
+    const isPasswordValid = await bcrypt.compare(password, user.password);
+    if (!isPasswordValid) {
+      return res.status(401).json({ message: "Invalid credentials" });
     }
 
-    if (user.status === "pending") {
-      return res.status(403).json({
-        message: "Silahkan lakukan aktivasi terlebih dahulu",
-      });
-    }
-
-    const token = jsonwebtoken.sign(
-      { id: user.id, email: user.email },
-      config.jsonwebtokenKey,
-      { expiresIn: "1h" }
+    const token = jwt.sign(
+      { id: user.user_id, email: user.email },
+      config.jwtKey,
+      { expiresIn: "1d" }
     );
 
-    return res.status(200).json({ token });
-  } catch (err) {
-    console.error(err);
-    return res.status(500).json({ message: "Internal Server Error" });
-  }
-};
-
-// ================= REGISTER =================
-const register = async (req, res) => {
-  try {
-    const { fullname, username, email, password } = req.body;
-
-    if (!fullname || !username || !email || !password) {
-      return res.status(400).json({
-        message: "Pastikan semua form yang dibutuhkan terisi dan valid",
-      });
-    }
-
-    const user = await Users.findOne({
-      where: { [Op.or]: [{ email }, { username }] },
-    });
-    if (user) {
-      return res.status(400).json({
-        message: "User dengan email/username tersebut sudah terdaftar",
-      });
-    }
-
-    const hashedPassword = bcrypt.hashSync(password, 10);
-    const token = crypto.randomUUID();
-
-    await Users.create({
-      fullname,
-      username,
-      email,
-      password: hashedPassword,
-      status: "pending",
+    return res.status(200).json({
+      message: "Login successful",
       token,
     });
-
-    // kirim email aktivasi
-    const mailOptions = {
-      from: config.smtp.sender,
-      to: email,
-      subject: "Pendaftaran Pengguna",
-      text: `Pergi ke link berikut untuk melakukan aktivasi pengguna: http://localhost:3001/api/auth/activation?token=${token}`,
-    };
-    await mailTransporter.sendMail(mailOptions);
-
-    return res
-      .status(201)
-      .json({ message: "User terdaftar, cek email untuk aktivasi" });
   } catch (err) {
-    console.error(err);
+    console.error("Login error:", err);
     return res.status(500).json({ message: "Internal Server Error" });
   }
 };
 
-// ================= ACTIVATION =================
-const activation = async (req, res) => {
+// =============================
+// Profile (Protected)
+// =============================
+const profile = async (req, res) => {
   try {
-    const { token } = req.query;
-    const user = await Users.findOne({ where: { token } });
-
+    const user = await Users.findByPk(req.user.id, {
+      attributes: { exclude: ["password"] },
+    });
     if (!user) {
-      return res.status(400).json({ message: "Token tidak valid" });
+      return res.status(404).json({ message: "User not found" });
     }
 
-    user.token = null;
-    user.status = "active";
-    await user.save();
-
-    return res.status(200).json({ message: "Aktivasi user berhasil" });
+    return res.json({ message: "Profile fetched", user });
   } catch (err) {
-    console.error(err);
+    console.error("Profile error:", err);
     return res.status(500).json({ message: "Internal Server Error" });
   }
 };
 
-// ================= UPLOAD FOTO =================
+// =============================
+// Activation (Dummy Endpoint)
+// =============================
+const activation = async (req, res) => {
+  return res.json({ message: "Activation endpoint (not implemented yet)" });
+};
+
+// =============================
+// Upload File (Protected)
+// =============================
 const upload = async (req, res) => {
   try {
     if (!req.file) {
-      return res.status(400).json({ message: "Pastikan masukkan file gambar" });
+      return res.status(400).json({ message: "No file uploaded" });
     }
-
-    const user = await Users.findOne({ where: { id: req.user.id } });
-    if (!user) {
-      return res.status(404).json({ message: "User tidak ditemukan" });
-    }
-
-    user.photo = req.file.filename;
-    await user.save();
-
-    return res.status(200).json({ message: "Gambar berhasil di-upload" });
+    return res.json({
+      message: "File uploaded successfully",
+      file: req.file,
+    });
   } catch (err) {
-    console.error(err);
+    console.error("Upload error:", err);
     return res.status(500).json({ message: "Internal Server Error" });
   }
 };
 
+// =============================
+// Export semua controller
+// =============================
 module.exports = {
-  login,
   register,
+  login,
+  profile,
   activation,
   upload,
-  profile,
 };

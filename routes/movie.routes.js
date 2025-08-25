@@ -1,7 +1,14 @@
-const router = require("express").Router();
-const { MoviesController } = require("../controllers");
-const { Middleware } = require("../middleware");
+const express = require("express");
+const router = express.Router();
+const movieController = require("../controllers/movie.controllers");
 
-router.get("/movies", Middleware.authenticate, MoviesController.getMovies);
+// GET all movies
+router.get("/", movieController.getAll);
+
+// GET movie by ID
+router.get("/:id", movieController.getById);
+
+// CREATE movie
+router.post("/", movieController.create);
 
 module.exports = router;

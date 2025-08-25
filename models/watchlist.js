@@ -4,10 +4,7 @@ const { Model } = require("sequelize");
 module.exports = (sequelize, DataTypes) => {
   class Watchlist extends Model {
     static associate(models) {
-      Watchlist.belongsTo(models.Users, {
-        foreignKey: "user_id",
-        as: "user",
-      });
+      Watchlist.belongsTo(models.Users, { foreignKey: "user_id", as: "user" });
       Watchlist.belongsTo(models.Movies, {
         foreignKey: "movie_id",
         as: "movie",

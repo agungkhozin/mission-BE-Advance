@@ -3,19 +3,31 @@ const express = require("express");
 const cors = require("cors");
 const morgan = require("morgan");
 
-const App = express();
 const routes = require("./routes");
 
-App.use("/uploads", express.static("uploads"));
-App.use(cors({ origin: "*" }));
-App.use(morgan("tiny"));
-App.use(express.json());
-App.use(express.urlencoded({ extended: false }));
-App.use(routes);
+const app = express();
 
+// === Middlewares ===
+app.use("/uploads", express.static("uploads")); // serve static files
+app.use(cors({ origin: "*" }));
+app.use(morgan("dev"));
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+// === Routes ===
+app.use(routes);
+
+// === Error Handling Middleware ===
+app.use((err, req, res, next) => {
+  console.error("🔥 Error Middleware:", err);
+  res.status(err.status || 500).json({
+    message: err.message || "Internal Server Error",
+  });
+});
+
+// === Start Server ===
 const port = process.env.PORT || 3001;
-
-App.listen(port, () => {
+app.listen(port, () => {
   console.clear();
-  console.debug(`[] Server is starting on http://localhost:${port}`);
+  console.log(`🚀 Server running on http://localhost:${port}`);
 });

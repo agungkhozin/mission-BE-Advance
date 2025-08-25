@@ -4,9 +4,10 @@ const { Model } = require("sequelize");
 module.exports = (sequelize, DataTypes) => {
   class Users extends Model {
     static associate(models) {
-      Users.hasMany(models.Ratings, { foreignKey: "user_id" });
+      Users.hasMany(models.Watchlist, { foreignKey: "user_id" });
     }
   }
+
   Users.init(
     {
       user_id: {
@@ -14,13 +15,12 @@ module.exports = (sequelize, DataTypes) => {
         primaryKey: true,
         autoIncrement: true,
       },
-      photo: DataTypes.STRING,
-      username: DataTypes.STRING,
-      email: DataTypes.STRING,
       fullname: DataTypes.STRING,
+      username: DataTypes.STRING,
       password: DataTypes.STRING,
-      status: DataTypes.STRING,
+      email: DataTypes.STRING,
       token: DataTypes.STRING,
+      status: DataTypes.STRING,
     },
     {
       sequelize,
@@ -29,5 +29,6 @@ module.exports = (sequelize, DataTypes) => {
       timestamps: false,
     }
   );
+
   return Users;
 };

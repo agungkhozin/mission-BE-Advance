@@ -4,10 +4,10 @@ const { Model } = require("sequelize");
 module.exports = (sequelize, DataTypes) => {
   class Ratings extends Model {
     static associate(models) {
-      Ratings.belongsTo(models.Users, { foreignKey: "user_id" });
       Ratings.belongsTo(models.Movies, { foreignKey: "movie_id" });
     }
   }
+
   Ratings.init(
     {
       id: {
@@ -15,10 +15,13 @@ module.exports = (sequelize, DataTypes) => {
         primaryKey: true,
         autoIncrement: true,
       },
-      movie_id: DataTypes.INTEGER,
-      user_id: DataTypes.INTEGER,
-      rating: DataTypes.INTEGER,
-      review: DataTypes.TEXT,
+      movie_id: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+      },
+      imdb: DataTypes.FLOAT,
+      rotten_tomatoes: DataTypes.FLOAT,
+      my_anime_list: DataTypes.FLOAT,
     },
     {
       sequelize,
@@ -27,5 +30,6 @@ module.exports = (sequelize, DataTypes) => {
       timestamps: false,
     }
   );
+
   return Ratings;
 };

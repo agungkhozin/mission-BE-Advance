@@ -8,6 +8,7 @@ module.exports = (sequelize, DataTypes) => {
       MovieGenres.belongsTo(models.Genres, { foreignKey: "genre_id" });
     }
   }
+
   MovieGenres.init(
     {
       movie_id: {
@@ -26,5 +27,6 @@ module.exports = (sequelize, DataTypes) => {
       timestamps: false,
     }
   );
+
   return MovieGenres;
 };
