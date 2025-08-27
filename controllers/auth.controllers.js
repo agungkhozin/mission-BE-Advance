@@ -1,38 +1,69 @@
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
+const crypto = require("crypto");
 const { Users } = require("../models");
 const config = require("../config/config");
 
 const register = async (req, res) => {
   try {
-    const { username, email, fullname, password } = req.body;
+    console.log("REGISTER BODY:", req.body);
 
-    if (!username || !email || !fullname || !password) {
-      return res.status(400).json({ message: "All fields are required" });
-    }
+    const { fullname, username, email, password } = req.body;
 
+    // cek email
     const existingUser = await Users.findOne({ where: { email } });
     if (existingUser) {
-      return res.status(400).json({ message: "Email already exists" });
+      return res.status(400).json({ message: "Email already registered" });
     }
 
+    // hash password
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    const user = await Users.create({
+    // generate verification token
+    const verificationToken = crypto.randomBytes(32).toString("hex");
+
+    // simpan user
+    const newUser = await Users.create({
+      fullname,
       username,
       email,
-      fullname,
       password: hashedPassword,
-      status: "active",
+      token: verificationToken,
+      status: "pending",
     });
 
+    // bikin link verifikasi (sementara return di response, bisa kamu kirim lewat email nanti)
+    const verifyUrl = `http://localhost:3001/api/auth/verify-email?token=${verificationToken}`;
+
     return res.status(201).json({
-      message: "User registered successfully",
-      user,
+      message: "User registered successfully. Please verify your email.",
+      verifyUrl,
     });
-  } catch (err) {
-    console.error("Register error:", err);
-    return res.status(500).json({ message: "Internal Server Error" });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
+// VERIFY EMAIL
+const verifyEmail = async (req, res) => {
+  try {
+    const { token } = req.query;
+    if (!token) return res.status(400).json({ message: "Token required" });
+
+    const user = await Users.findOne({ where: { token } });
+    if (!user) return res.status(400).json({ message: "Invalid token" });
+
+    user.status = "active"; // <<< konsisten, biar login cek "active"
+    user.token = null; // kosongkan token setelah verifikasi
+    await user.save();
+
+    return res.json({
+      message: "Email verified successfully. You can now login.",
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Server error" });
   }
 };
 
@@ -47,6 +78,13 @@ const login = async (req, res) => {
     const user = await Users.findOne({ where: { email } });
     if (!user) {
       return res.status(401).json({ message: "Invalid credentials" });
+    }
+
+    // hanya user dengan status "active" yang bisa login
+    if (user.status !== "active") {
+      return res.status(403).json({
+        message: "Please verify your email before logging in",
+      });
     }
 
     const isPasswordValid = await bcrypt.compare(password, user.password);
@@ -85,8 +123,28 @@ const profile = async (req, res) => {
     return res.status(500).json({ message: "Internal Server Error" });
   }
 };
+
 const activation = async (req, res) => {
-  return res.json({ message: "Activation endpoint (not implemented yet)" });
+  try {
+    const { token } = req.query;
+    if (!token) {
+      return res.status(400).json({ message: "Token is required" });
+    }
+
+    const user = await Users.findOne({ where: { token } });
+    if (!user) {
+      return res.status(400).json({ message: "Invalid Verification Token" });
+    }
+
+    user.status = "active"; // <<< disamain juga
+    user.token = null;
+    await user.save();
+
+    return res.json({ message: "Email Verified Successfully" });
+  } catch (err) {
+    console.error("Activation error:", err);
+    return res.status(500).json({ message: "Internal Server Error" });
+  }
 };
 
 const upload = async (req, res) => {
@@ -106,6 +164,7 @@ const upload = async (req, res) => {
 
 module.exports = {
   register,
+  verifyEmail,
   login,
   profile,
   activation,

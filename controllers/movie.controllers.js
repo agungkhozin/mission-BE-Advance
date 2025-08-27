@@ -1,4 +1,5 @@
 const { Movies, Ratings } = require("../models");
+const { Op } = require("sequelize");
 
 const createMovie = async (req, res) => {
   try {
@@ -41,7 +42,31 @@ const createMovie = async (req, res) => {
 };
 const getAllMovies = async (req, res) => {
   try {
+    let { genre, sortBy, search } = req.query;
+
+    let where = {};
+    let order = [];
+
+    // filter by genre (asumsi field 'type' = genre)
+    if (genre) {
+      where.type = genre;
+    }
+
+    // search by title
+    if (search) {
+      where.title = { [Op.like]: `%${search}%` };
+    }
+
+    // sorting
+    if (sortBy) {
+      const allowedSort = ["title", "createdAt", "updatedAt"];
+      if (allowedSort.includes(sortBy)) {
+        order.push([sortBy, "ASC"]);
+      }
+    }
+
     const movies = await Movies.findAll({
+      where,
       include: [
         {
           model: Ratings,
@@ -49,6 +74,7 @@ const getAllMovies = async (req, res) => {
           attributes: ["imdb", "rotten_tomatoes", "my_anime_list"],
         },
       ],
+      order,
     });
 
     res.status(200).json(movies);
@@ -57,7 +83,6 @@ const getAllMovies = async (req, res) => {
     res.status(500).json({ message: "Internal Server Error" });
   }
 };
-
 const getMovieById = async (req, res) => {
   try {
     const { id } = req.params;

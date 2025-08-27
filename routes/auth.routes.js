@@ -7,7 +7,7 @@ router.get("/profile", authenticate, AuthenticationController.profile);
 router.post("/register", AuthenticationController.register);
 router.post("/login", AuthenticationController.login);
 
-router.get("/activation", AuthenticationController.activation);
+router.get("/verify-email", AuthenticationController.activation);
 
 router.post(
   "/upload",
