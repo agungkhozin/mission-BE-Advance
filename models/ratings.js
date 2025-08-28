@@ -31,7 +31,7 @@ module.exports = (sequelize, DataTypes) => {
     },
     {
       tableName: "ratings",
-      timestamps: false, // karena tabel tidak ada createdAt/updatedAt
+      timestamps: false,
     }
   );
 

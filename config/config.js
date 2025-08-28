@@ -7,7 +7,7 @@ module.exports = {
     host: process.env.SMTP_HOST,
     username: process.env.SMTP_USER,
     password: process.env.SMTP_PASSWORD,
-    port: Number(process.env.SMTP_PORT), // convert ke number
+    port: Number(process.env.SMTP_PORT),
     sender: process.env.SMTP_SENDER,
   },
 

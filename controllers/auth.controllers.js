@@ -10,19 +10,15 @@ const register = async (req, res) => {
 
     const { fullname, username, email, password } = req.body;
 
-    // cek email
     const existingUser = await Users.findOne({ where: { email } });
     if (existingUser) {
       return res.status(400).json({ message: "Email already registered" });
     }
 
-    // hash password
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    // generate verification token
     const verificationToken = crypto.randomBytes(32).toString("hex");
 
-    // simpan user
     const newUser = await Users.create({
       fullname,
       username,
@@ -32,7 +28,6 @@ const register = async (req, res) => {
       status: "pending",
     });
 
-    // bikin link verifikasi (sementara return di response, bisa kamu kirim lewat email nanti)
     const verifyUrl = `http://localhost:3001/api/auth/verify-email?token=${verificationToken}`;
 
     return res.status(201).json({
@@ -45,7 +40,6 @@ const register = async (req, res) => {
   }
 };
 
-// VERIFY EMAIL
 const verifyEmail = async (req, res) => {
   try {
     const { token } = req.query;
@@ -54,8 +48,8 @@ const verifyEmail = async (req, res) => {
     const user = await Users.findOne({ where: { token } });
     if (!user) return res.status(400).json({ message: "Invalid token" });
 
-    user.status = "active"; // <<< konsisten, biar login cek "active"
-    user.token = null; // kosongkan token setelah verifikasi
+    user.status = "active";
+    user.token = null;
     await user.save();
 
     return res.json({
@@ -80,7 +74,6 @@ const login = async (req, res) => {
       return res.status(401).json({ message: "Invalid credentials" });
     }
 
-    // hanya user dengan status "active" yang bisa login
     if (user.status !== "active") {
       return res.status(403).json({
         message: "Please verify your email before logging in",
@@ -136,7 +129,7 @@ const activation = async (req, res) => {
       return res.status(400).json({ message: "Invalid Verification Token" });
     }
 
-    user.status = "active"; // <<< disamain juga
+    user.status = "active";
     user.token = null;
     await user.save();
 
@@ -155,8 +148,8 @@ const upload = async (req, res) => {
       });
     }
 
-    const user = await User.findOne({
-      where: { id: req.user.id }, // req.user.id harus ada dari middleware auth
+    const user = await Users.findOne({
+      where: { user_id: req.user.id },
     });
 
     if (!user) {
@@ -171,7 +164,7 @@ const upload = async (req, res) => {
     return res.status(200).json({
       message: "Gambar berhasil di-upload",
       data: {
-        id: user.id,
+        user_id: user.user_id,
         email: user.email,
         photo: user.photo,
       },

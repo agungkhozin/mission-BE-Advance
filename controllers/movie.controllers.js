@@ -1,4 +1,4 @@
-const { Movies, Ratings } = require("../models");
+const { Movies, Ratings, Genres } = require("../models");
 const { Op } = require("sequelize");
 
 const createMovie = async (req, res) => {
@@ -46,10 +46,25 @@ const getAllMovies = async (req, res) => {
 
     let where = {};
     let order = [];
+    let include = [
+      {
+        model: Ratings,
+        as: "Ratings",
+        attributes: ["imdb", "rotten_tomatoes", "my_anime_list"],
+      },
+      {
+        model: Genres,
+        through: { attributes: [] },
+      },
+    ];
 
-    // filter by genre (asumsi field 'type' = genre)
+    // filter by genre
     if (genre) {
-      where.type = genre;
+      include.push({
+        model: Genres,
+        where: { name: genre },
+        through: { attributes: [] },
+      });
     }
 
     // search by title
@@ -67,13 +82,7 @@ const getAllMovies = async (req, res) => {
 
     const movies = await Movies.findAll({
       where,
-      include: [
-        {
-          model: Ratings,
-          as: "Ratings",
-          attributes: ["imdb", "rotten_tomatoes", "my_anime_list"],
-        },
-      ],
+      include,
       order,
     });
 
@@ -94,6 +103,10 @@ const getMovieById = async (req, res) => {
           model: Ratings,
           as: "Ratings",
           attributes: ["imdb", "rotten_tomatoes", "my_anime_list"],
+        },
+        {
+          model: Genres,
+          through: { attributes: [] },
         },
       ],
     });
