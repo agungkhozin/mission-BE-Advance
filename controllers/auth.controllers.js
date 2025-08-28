@@ -150,15 +150,37 @@ const activation = async (req, res) => {
 const upload = async (req, res) => {
   try {
     if (!req.file) {
-      return res.status(400).json({ message: "No file uploaded" });
+      return res.status(400).json({
+        message: "Pastikan masukkan file gambar",
+      });
     }
-    return res.json({
-      message: "File uploaded successfully",
-      file: req.file,
+
+    const user = await User.findOne({
+      where: { id: req.user.id }, // req.user.id harus ada dari middleware auth
     });
-  } catch (err) {
-    console.error("Upload error:", err);
-    return res.status(500).json({ message: "Internal Server Error" });
+
+    if (!user) {
+      return res.status(404).json({
+        message: "User tidak ditemukan",
+      });
+    }
+
+    user.photo = req.file.filename;
+    await user.save();
+
+    return res.status(200).json({
+      message: "Gambar berhasil di-upload",
+      data: {
+        id: user.id,
+        email: user.email,
+        photo: user.photo,
+      },
+    });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({
+      message: "Terjadi kesalahan pada server",
+    });
   }
 };
 

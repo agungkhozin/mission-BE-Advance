@@ -18,6 +18,10 @@ module.exports = (sequelize, DataTypes) => {
         allowNull: false,
         defaultValue: "pending", // 🔥 sesuai DB
       },
+      photo: {
+        type: DataTypes.STRING, // nama file disimpan di sini
+        allowNull: true,
+      },
     },
     {
       tableName: "users",
